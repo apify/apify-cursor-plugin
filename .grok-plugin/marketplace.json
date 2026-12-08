@@ -1,0 +1,14 @@
+{
+  "name": "apify",
+  "owner": {
+    "name": "Apify",
+    "email": "support@apify.com"
+  },
+  "plugins": [
+    {
+      "name": "apify",
+      "source": "./apify",
+      "description": "Run ready-made Actors from Apify, the largest marketplace of tools for AI, or build and publish your own."
+    }
+  ]
+}
