@@ -22,7 +22,7 @@ Add Apify Actor execution to an existing application. This skill covers the `api
 
 ## Prerequisites
 
-The user needs an `APIFY_TOKEN`. Direct them to **Console > Settings > Integrations** at https://console.apify.com/settings/integrations?utm_source=apify-cursor-plugin&utm_medium=integrations to create one. If they don't have an account: https://console.apify.com/sign-up (free, no credit card).
+The user needs an `APIFY_TOKEN`. Tell them to create an API token in [Apify Console](https://console.apify.com/settings/integrations?createApiToken=true&for=Apify%20agent%20plugin&utm_source=cursor&utm_medium=integrations) and copy it right after creating it - it is shown only once. If they don't have an account: https://console.apify.com/sign-up?returnUrl=%2Fsettings%2Fintegrations%3FcreateApiToken%3Dtrue%26for%3DApify%2520agent%2520plugin&utm_source=cursor&utm_medium=integrations (free, no credit card).
 
 Store the token securely — environment variable or secrets manager, never hardcoded.
 
