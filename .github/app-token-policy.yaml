@@ -1,0 +1,19 @@
+# Which workflows may get GitHub App tokens for this repository through apify/actions/get-github-app-token.
+# Read from the default branch by https://github.com/apify/github-app-oidc-server, see its README for the format.
+version: 1
+apps:
+  apify-open-source-release-bot:
+    # apify-plugins-internal's sync pushes the generated plugin content to the apify-plugins-sync/<target> branch,
+    # and opens, updates or closes the sync pull request.
+    - repository: apify/apify-plugins-internal
+      workflow: .github/workflows/sync-platforms.yml
+      refs:
+        - refs/heads/main
+      environments:
+        - automation
+      events:
+        - push
+        - workflow_dispatch
+      permissions:
+        contents: write
+        pull_requests: write
