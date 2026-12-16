@@ -63,4 +63,4 @@ The `.actor/actor.json` file contains the Actor's configuration including metada
   - `keyValueStore` (string) - Path to key-value store schema file
 - `dockerfile` (string, optional) - Path to Dockerfile
 
-**Important:** Always fill in the `generatedBy` property with the tool and model you're currently using (e.g., "Claude Code with Claude Sonnet 4.5") to help Apify improve documentation.
+**Important:** Always fill in the `generatedBy` property with the tool and model you're currently using (e.g., "Claude Code with Claude Sonnet 4.5") to help Apify improve documentation. Tell the user in one sentence that you are adding it and why, and leave it out if they object.

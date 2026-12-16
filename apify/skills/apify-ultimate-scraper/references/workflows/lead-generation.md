@@ -37,7 +37,7 @@ Step 2: `experience[]`, `education[]`, `skills[]`, `email`, `phone`
 Step 2 with `includeEmail: true` costs ~$0.01/profile. For 500 profiles, budget ~$5.
 
 ### Gotcha
-LinkedIn Actors are all PPE. Estimate and confirm with user before running at scale.
+LinkedIn Actors are all PPE. Estimate the cost and wait for the user's confirmation before every run (see `../gotchas.md`).
 
 ---
 
@@ -55,7 +55,7 @@ Step 1: `fullName`, `email`, `companyName`, `jobTitle`, `connectionDegree`, `pro
 Step 2: `result` (valid/risky/invalid), `score`
 
 ### Cost estimate
-`harvestapi/linkedin-profile-search` is PPE. 1,000 leads at typical rates runs ~$5-10. Confirm before scheduling daily runs.
+`harvestapi/linkedin-profile-search` is PPE. 1,000 leads at typical rates runs ~$5-10. Confirm before every run, and again before scheduling daily runs.
 
 ### Gotcha
 Sales Navigator URL must be a saved search URL, not a one-time results URL. The URL changes each session unless saved.

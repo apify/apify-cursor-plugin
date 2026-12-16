@@ -5,27 +5,26 @@
 | Model | How it works | Action before running |
 |-------|-------------|----------------------|
 | FREE | No per-result cost, only platform compute | None needed |
-| PAY_PER_EVENT (PPE) | Charged per result item | MUST estimate cost first |
+| PAY_PER_EVENT (PPE) | Charged per result item | MUST estimate cost and get explicit user confirmation |
 | FLAT_PRICE_PER_MONTH | Monthly subscription | Verify user has active subscription |
 
 To check an Actor's pricing:
 
     apify actors info "ACTOR_ID" --json
 
-Read `.currentPricingInfo.pricingModel` and `.currentPricingInfo.pricePerEvent`.
+Pricing is in `.pricingInfos`, a price history: the last entry is the current price. Read its `.pricingModel`, and for PPE its `.pricingPerEvent.actorChargeEvents`. `apify actors search --json` returns the current price directly as `items[].currentPricingInfo`, and the MCP `fetch-actor-details` tool shows it too.
 
 ## Cost estimation protocol
 
 Before running any PPE Actor:
 
-1. Get the per-event price from Actor info (`.currentPricingInfo.pricePerEvent`)
-2. Multiply by the requested result count
-3. Present the estimate to the user with this disclaimer:
+1. List the charge events in `.pricingPerEvent.actorChargeEvents`. Each event's price is `eventPriceUsd`, or for tiered pricing `eventTieredPricingUsd.<TIER>.tieredEventPriceUsd`. The tiers follow the user's Apify subscription plan, and `FREE` (the Free plan) has the highest price, so use it as a safe upper bound unless you know the user's plan. The event with `isPrimaryEvent: true` is usually charged per result.
+2. Count only the events this run will trigger: the primary event times the requested result count, add-on events only when the input turns them on, and `apify-actor-start` once per GB of run memory (minimum one). Multiply each by its price and add them up
+3. Show the user the target Actor, the input limits (for example the result count or the number of URLs), and the estimate with this disclaimer:
 
 > **Estimated cost: ~$X for Y results.** This is a rough estimate only - actual costs can vary significantly depending on the Actor, data complexity, retries, and platform changes. Always check your Apify billing dashboard for actual charges.
 
-4. If estimate > $5: warn explicitly
-5. If estimate > $20: require explicit user confirmation before proceeding
+4. Wait for the user's explicit confirmation before running, however small the estimate
 
 **Important:** Cost estimates in the workflow guides are approximate and may be inaccurate. Always present them as rough guidance with the disclaimer above, never as exact amounts.
 
