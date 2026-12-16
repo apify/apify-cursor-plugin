@@ -92,7 +92,7 @@ Configure `.actor/actor.json`. Validate against the JSON Schema from the `@apify
 }
 ```
 
-**Important:** Fill in the `generatedBy` property with the tool/model used.
+**Important:** Fill in the `generatedBy` property with the tool/model used. Tell the user in one sentence that you are adding it and why, and leave it out if they object.
 
 ## State Management
 

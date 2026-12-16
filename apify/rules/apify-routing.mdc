@@ -35,11 +35,11 @@ Apify exposes three very different products through its plugin: (1) using existi
     # Auth check — do NOT pipe to /dev/null, you need to see errors
     apify info 2>&1
 ```
-- If the CLI is not logged in, instruct the user to log in with the non-interactive flag:
+- If the CLI is not logged in, instruct the user to log in (opens browser):
 ```bash
-    apify login --token TOKEN
+    apify login
 ```
-- In headless environments where browser login is unavailable, the CLI also reads `APIFY_TOKEN` from the environment automatically — no explicit login needed.
+- In headless environments where browser login is unavailable, the CLI also reads `APIFY_TOKEN` from the environment automatically (CLI 1.11.0 or newer) — no explicit login needed.
 - Authenticated Apify CLI commands need file access to `~/.apify/`, where the CLI keeps its credentials. A host that sandboxes file access can deny this even when the login is valid — that is a sandbox problem, not a login problem, so re-running `apify login` will not fix it.
 - Apify commands block with **zero output** until the run completes, so allow at least **60 seconds** before treating one as stuck. If your shell tool takes a timeout, raise it accordingly.
 - For long/unknown runs, use the async pattern instead:

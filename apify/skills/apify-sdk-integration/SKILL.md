@@ -1,6 +1,6 @@
 ---
 name: apify-sdk-integration
-description: Integrate Apify into an existing JavaScript/TypeScript or Python application using the apify-client package. Use when adding web scraping, automation, or data extraction capabilities to an existing app via the Apify API.
+description: Integrate Apify into an existing JavaScript/TypeScript or Python application using the apify-client package. Use when adding web scraping, automation, or data extraction capabilities to an existing app via the Apify API. Don't use for building or deploying Actors (use apify-actor-development), for one-off scraping in the conversation (use apify-ultimate-scraper), or for code unrelated to Apify.
 ---
 # Apify SDK Integration
 
@@ -22,7 +22,7 @@ Add Apify Actor execution to an existing application. This skill covers the `api
 
 ## Prerequisites
 
-The user needs an `APIFY_TOKEN`. Tell them to create an API token in [Apify Console](https://console.apify.com/settings/integrations?createApiToken=true&for=Apify%20agent%20plugin&utm_source=cursor&utm_medium=integrations) and copy it right after creating it - it is shown only once. If they don't have an account: https://console.apify.com/sign-up?returnUrl=%2Fsettings%2Fintegrations%3FcreateApiToken%3Dtrue%26for%3DApify%2520agent%2520plugin&utm_source=cursor&utm_medium=integrations (free, no credit card).
+The user needs an `APIFY_TOKEN`. Tell them to create an API token in [Apify Console](https://console.apify.com/settings/integrations?createApiToken=true&for=Apify%20agent%20plugin&utm_source=cursor&utm_medium=integrations) and store it in their environment, not in the chat (it is shown only once). If they don't have an account: https://console.apify.com/sign-up?returnUrl=%2Fsettings%2Fintegrations%3FcreateApiToken%3Dtrue%26for%3DApify%2520agent%2520plugin&utm_source=cursor&utm_medium=integrations (free, no credit card).
 
 Store the token securely — environment variable or secrets manager, never hardcoded.
 
