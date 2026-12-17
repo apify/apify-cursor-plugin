@@ -1,6 +1,6 @@
-# Apify for Cursor
+# Apify for Grok Build (formerly Cursor)
 
-Official Apify plugin for Cursor. It adds the Apify MCP server, one `apify` routing agent, a routing rule that funnels Apify requests through that agent, and five bundled skills for the main Apify workflows: using existing Actors, building and deploying custom Actors, actorizing existing projects, generating Actor output schemas, and integrating Apify into existing applications.
+Official Apify plugin for Grok Build: both the desktop app (formerly Cursor) and the Terminal UI (`grok`). It adds the Apify MCP server, one `apify` routing agent, a routing rule that funnels Apify requests through that agent in the desktop app, and five bundled skills for the main Apify workflows: using existing Actors, building and deploying custom Actors, actorizing existing projects, generating Actor output schemas, and integrating Apify into existing applications.
 
 > **Apify** is the largest marketplace of tools for AI: ready-made **Actors** you can run, or build your own. Find your Actor at [Apify Store](https://apify.com/store).
 
@@ -9,33 +9,63 @@ Official Apify plugin for Cursor. It adds the Apify MCP server, one `apify` rout
 | Component | Path | Purpose |
 |---|---|---|
 | Agent (entry point) | `apify/agents/apify.md` | Routes every Apify request to the right skill or transport path. **This is the one you should invoke.** |
-| Routing rule | `apify/rules/apify-routing.mdc` | Tells Cursor to hand Apify-related requests to the `apify` agent first, instead of guessing between the per-task skills. |
-| MCP server | `apify/mcp.json` → `apify` (`https://mcp.apify.com`) | Lets the agent search the Apify Store, fetch Actor details, run Actors, and read the Apify docs. |
+| Routing rule | `apify/rules/apify-routing.mdc` | Desktop app only. Tells the agent to hand Apify-related requests to the `apify` agent first, instead of guessing between the per-task skills. The Terminal UI does not load `.mdc` rules and relies on the `apify` agent for routing. |
+| MCP server | `apify/mcp.json` → `apify` (`https://mcp.apify.com`) | Lets the agent search the Apify Store, fetch Actor details, run Actors, and read the Apify docs. Shared by the desktop app and the Terminal UI. |
 | Skill | `apify/skills/apify-actor-development/` | Create, debug, and deploy a brand new Apify Actor from scratch. |
 | Skill | `apify/skills/apify-actorization/` | Convert an existing JS/TS, Python, or CLI project into an Apify Actor. |
 | Skill | `apify/skills/apify-generate-output-schema/` | Generate `dataset_schema.json` / `output_schema.json` / `key_value_store_schema.json` for an existing Actor. |
 | Skill | `apify/skills/apify-sdk-integration/` | Add Apify Actor execution to an existing application using the `apify-client` package. |
 | Skill | `apify/skills/apify-ultimate-scraper/` | Pick the right Actor from ~100 pre-built scrapers across 15+ platforms and run them end-to-end via the Apify CLI. |
-| Asset | `assets/logo.svg` | Plugin branding asset used by the Cursor package. |
+| Manifest | `apify/.cursor-plugin/plugin.json` | Plugin manifest read by the desktop app. |
+| Manifest | `apify/.grok-plugin/plugin.json` | Plugin manifest read by the Terminal UI. Points at the shared `mcp.json`. |
+| Asset | `assets/logo.svg` | Plugin branding asset used by the desktop marketplace listing. |
+
+The repo root is a marketplace for both clients: `.cursor-plugin/marketplace.json` for the desktop app and `.grok-plugin/marketplace.json` for the Terminal UI. Both list the single `apify` plugin in `apify/`.
 
 ## Installation
 
-### From the Cursor Marketplace
+### Desktop app (formerly Cursor)
 
-1. Open the **Marketplace** panel in Cursor.
+#### From the marketplace
+
+1. Open the **Marketplace** panel.
 2. Search for **Apify** (the plugin id is `apify`).
 3. Click **Install**.
 4. Reload the window when prompted.
 
-### Manual / local install (for testing)
+#### Manual / local install (for testing)
 
-This repo is a Cursor marketplace (see `.cursor-plugin/marketplace.json`). For local testing, install the plugin directory:
+For local testing, install the plugin directory:
 
 ```bash
 git clone https://github.com/apify/apify-cursor-plugin /tmp/apify-cursor-plugin
 cp -R /tmp/apify-cursor-plugin/apify ~/.cursor/plugins/local/apify
-# Then in Cursor: View → Command Palette → "Developer: Reload Window"
+# Then: View → Command Palette → "Developer: Reload Window"
 ```
+
+### Terminal UI (`grok`)
+
+Add this repo as a marketplace source, then install the plugin from it:
+
+```bash
+grok plugin marketplace add apify/apify-cursor-plugin
+grok plugin install apify --trust
+```
+
+Without `--trust`, Grok shows the source and stops instead of activating the plugin's MCP server and skills. Run `grok inspect` to confirm the install: the `apify` plugin should provide 5 skills, 1 agent (`apify:apify`), and 1 MCP server (`apify`).
+
+### Migrating from `apify-grok-build-plugin`
+
+The Terminal UI plugin used to ship from [apify/apify-grok-build-plugin](https://github.com/apify/apify-grok-build-plugin). Existing installs do not switch over automatically. Remove the old copy first, then install from this repo:
+
+```bash
+grok plugin uninstall apify
+grok plugin marketplace add apify/apify-cursor-plugin
+grok plugin install apify --trust
+grok plugin list
+```
+
+`grok plugin list` should show a single `apify` entry whose source is `apify-cursor-plugin`. Uninstall first: if both copies are installed, Grok registers two plugins named `apify` and loads only one of them.
 
 ## First-run setup
 
@@ -43,7 +73,7 @@ The plugin uses **two different setup paths** depending on what you're doing. Th
 
 ### Path 1 — Using existing Actors (MCP)
 
-Uses **OAuth**. The first time the agent calls a tool that needs auth (e.g. `run-actor`), Cursor opens `console.apify.com` in your browser and asks you to sign in. Read-only tools (`search-actors`, `fetch-actor-details`, `search-apify-docs`, `fetch-apify-docs`) work without auth.
+Uses **OAuth**. The first time the agent calls a tool that needs auth (e.g. `run-actor`), Grok Build opens `console.apify.com` in your browser and asks you to sign in. Read-only tools (`search-actors`, `fetch-actor-details`, `search-apify-docs`, `fetch-apify-docs`) work without auth.
 
 ### Path 2 — Local Actor workflows and SDK integration
 
@@ -72,14 +102,14 @@ In practice:
 
 ### Working in remote sessions, devcontainers, or SSH (no browser)
 
-The MCP OAuth flow needs a browser. If you're running Cursor over SSH, in a devcontainer, or in any environment where Cursor cannot open a browser, you have two options:
+The MCP OAuth flow needs a browser. If you're running Grok Build over SSH, in a devcontainer, or in any environment where it cannot open a browser, you have two options:
 
-1. **Authenticate locally first.** Connect the Apify MCP server once on your laptop with a normal Cursor session so the OAuth refresh token is stored in your Cursor profile, then reconnect remotely.
+1. **Authenticate locally first.** Connect the Apify MCP server once on your laptop with a normal session so the OAuth refresh token is stored in your profile, then reconnect remotely.
 2. **Skip MCP and use the non-MCP workflows.** The bundled skills can still work without MCP, but the transport depends on the task: CLI for Actor development, actorization, and scraper runs; `apify-client` plus `APIFY_TOKEN` for app integrations; and local Actor files for schema generation. Tell the agent to "use the Apify CLI" when you want the CLI path explicitly.
 
 ## How to use it
 
-Almost every interaction should start with `@apify`. The agent reads the request, decides which route applies, and dispatches to the right skill or MCP tool.
+In the desktop app, almost every interaction should start with `@apify`. The agent reads the request, decides which route applies, and dispatches to the right skill or MCP tool.
 
 ```
 @apify find me 5 well-rated coffee shops in Seattle and export to CSV
@@ -88,9 +118,11 @@ Almost every interaction should start with `@apify`. The agent reads the request
 @apify generate output schemas for the Actor in this folder
 ```
 
+In the Terminal UI, start a session and describe what you need. The plugin's agent is listed as `apify:apify`.
+
 ### About the slash menu
 
-Cursor currently lists every skill in the slash menu, so you may also see `/apify-actor-development`, `/apify-ultimate-scraper`, etc. Please **prefer `@apify`** — the routing rule will redirect you back through the agent anyway, and the agent owns critical guardrails (such as the `apify` vs `apify-client` package name trap that silently breaks projects when picked wrong).
+The desktop app currently lists every skill in the slash menu, so you may also see `/apify-actor-development`, `/apify-ultimate-scraper`, etc. Please **prefer `@apify`** — the routing rule will redirect you back through the agent anyway, and the agent owns critical guardrails (such as the `apify` vs `apify-client` package name trap that silently breaks projects when picked wrong).
 
 ## Components reference
 
@@ -104,7 +136,7 @@ The `apify` MCP server is configured in `apify/mcp.json` (`https://mcp.apify.com
 - `get-dataset-items` — retrieve dataset rows from a previous run (OAuth)
 - `search-apify-docs` / `fetch-apify-docs` — Apify documentation lookup
 
-You can disable or re-enable the server in **Cursor Settings → MCP**.
+In the desktop app, you can disable or re-enable the server in **Settings → MCP**.
 
 ### Skill references
 
@@ -124,11 +156,13 @@ The `apify-ultimate-scraper` skill drives the **Apify CLI** directly (`apify act
 
 **Authentication errors from CLI commands.** Run `apify login` to refresh OAuth, or set `APIFY_TOKEN` in your shell or project `.env`. Generate a token at [console.apify.com/settings/integrations](https://console.apify.com/settings/integrations).
 
-**The wrong skill keeps getting picked.** That's exactly the problem the `apify` routing rule and agent are designed to prevent — make sure you're starting with `@apify`, not `/apify-<task>`.
+**The wrong skill keeps getting picked.** That's exactly the problem the `apify` routing rule and agent are designed to prevent — in the desktop app, make sure you're starting with `@apify`, not `/apify-<task>`. The Terminal UI has no routing rule, so describe the goal explicitly: use existing Actors, build an Actor, actorize a project, generate output schemas, or integrate Apify into an app.
+
+**Apify tools are missing in the Terminal UI.** Run `grok inspect` and check that exactly one `apify` plugin is loaded with 5 skills, 1 agent, and 1 MCP server. If `grok plugin list` shows more than one `apify` entry, follow [Migrating from `apify-grok-build-plugin`](#migrating-from-apify-grok-build-plugin).
 
 **`apify` vs `apify-client`** — these are two different npm packages. The `apify` package is the SDK for **building** Actors (used inside an Actor's code, on the Apify platform). The `apify-client` package is the API client for **calling** Actors from your own application. The agent picks the right one for you; if you're installing manually, double-check.
 
-**MCP server appears disconnected after Cursor restart.** Open **Cursor Settings → MCP** and toggle the `apify` server off and on. If that doesn't help, re-trigger OAuth by running any Actor command.
+**MCP server appears disconnected after restarting the desktop app.** Open **Settings → MCP** and toggle the `apify` server off and on. If that doesn't help, re-trigger OAuth by running any Actor command.
 
 ## Resources
 

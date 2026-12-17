@@ -9,7 +9,10 @@ permissions:
   pull-requests: write
 
 env:
-  PLUGIN_MANIFEST: apify/.cursor-plugin/plugin.json
+  PLUGIN_ROOT: apify
+  PLUGIN_MANIFESTS: >-
+    apify/.cursor-plugin/plugin.json
+    apify/.grok-plugin/plugin.json
 
 jobs:
   bump-version:
@@ -34,12 +37,32 @@ jobs:
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Update version in plugin.json
+      - name: Update version in plugin manifests
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          jq --arg v "$VERSION" '.version = $v' "$PLUGIN_MANIFEST" > "${PLUGIN_MANIFEST}.tmp"
-          mv "${PLUGIN_MANIFEST}.tmp" "$PLUGIN_MANIFEST"
+          for manifest in $PLUGIN_MANIFESTS; do
+            jq --arg v "$VERSION" '.version = $v' "$manifest" > "${manifest}.tmp"
+            mv "${manifest}.tmp" "$manifest"
+          done
+
+      - name: Verify plugin manifests
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for manifest in $PLUGIN_MANIFESTS; do
+            manifest_version=$(jq -r '.version' "$manifest")
+            if [ "$manifest_version" != "$VERSION" ]; then
+              echo "::error::${manifest} has version '${manifest_version}', expected '${VERSION}'"
+              exit 1
+            fi
+
+            mcp_config=$(jq -r '.mcpServers | strings' "$manifest")
+            if [ -n "$mcp_config" ] && [ ! -f "${PLUGIN_ROOT}/${mcp_config}" ]; then
+              echo "::error::${manifest} declares mcpServers '${mcp_config}', which does not exist under ${PLUGIN_ROOT}/"
+              exit 1
+            fi
+          done
 
       - name: Create Pull Request
         env:
@@ -49,7 +72,7 @@ jobs:
           RELEASE_URL: ${{ github.event.release.html_url }}
         run: |
           if git diff --quiet; then
-            echo "Version in plugin.json is already ${VERSION}. Skipping PR creation."
+            echo "Plugin manifests are already at version ${VERSION}. Skipping PR creation."
             exit 0
           fi
 
@@ -58,7 +81,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git checkout -B "$BRANCH_NAME"
-          git add "$PLUGIN_MANIFEST"
+          for manifest in $PLUGIN_MANIFESTS; do
+            git add "$manifest"
+          done
           git commit -m "chore: bump version to ${VERSION}"
           git push --force-with-lease origin "$BRANCH_NAME"
 

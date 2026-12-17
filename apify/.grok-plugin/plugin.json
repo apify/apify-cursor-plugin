@@ -1,0 +1,20 @@
+{
+  "name": "apify",
+  "description": "Run ready-made Actors from Apify, the largest marketplace of tools for AI, or build and publish your own.",
+  "version": "1.0.0",
+  "repository": "https://github.com/apify/apify-cursor-plugin",
+  "author": {
+    "name": "Apify",
+    "email": "support@apify.com"
+  },
+  "homepage": "https://github.com/apify/apify-cursor-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "apify",
+    "scraping",
+    "automation",
+    "leads",
+    "data-extraction"
+  ],
+  "mcpServers": "./mcp.json"
+}

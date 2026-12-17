@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Grok Build Terminal UI support via `apify/.grok-plugin/plugin.json` and `.grok-plugin/marketplace.json`. Both clients share the same skills, agent, and `mcp.json`. Replaces [apify-grok-build-plugin](https://github.com/apify/apify-grok-build-plugin).
+
 ### Fixed
 
 - Register the repo as a Cursor marketplace via `.cursor-plugin/marketplace.json` so the nested `apify` plugin is discoverable.
